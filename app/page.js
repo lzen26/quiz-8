@@ -1,103 +1,139 @@
-import Image from "next/image";
+'use client'
+import React, { createContext, useContext, useState } from "react";
 
-export default function Home() {
+// Create UserContext
+const UserContext = createContext();
+
+// Provider
+const UserProvider = ({ children }) => {
+  const [username, setUsername] = useState("Guest");
+  const updateUsername = (newName) => setUsername(newName || "Guest");
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <UserContext.Provider value={{ username, updateUsername }}>
+      {children}
+    </UserContext.Provider>
+  );
+};
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+// Header
+const Header = () => {
+  const { username } = useContext(UserContext);
+  return (
+    <header style={styles.header}>
+      <h2 style={styles.title}>Welcome, {username}</h2>
+    </header>
+  );
+};
+
+// Form
+const Form = () => {
+  const { updateUsername } = useContext(UserContext);
+  const [input, setInput] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    updateUsername(input.trim());
+    setInput("");
+  };
+
+  return (
+    <form style={styles.form} onSubmit={handleSubmit}>
+      <input
+        type="text"
+        placeholder="Enter new username"
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        style={styles.input}
+      />
+      <button type="submit" style={styles.button}>
+        Update
+      </button>
+    </form>
+  );
+};
+
+// Footer
+const Footer = () => {
+  const { username } = useContext(UserContext);
+  return (
+    <footer style={styles.footer}>
+      <p>Logged in as <strong>{username}</strong></p>
+    </footer>
+  );
+};
+
+// Main App
+export default function App() {
+  return (
+    <UserProvider>
+      <div style={styles.container}>
+        <div style={styles.card}>
+          <Header />
+          <Form />
+          <Footer />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </div>
+    </UserProvider>
   );
 }
+
+// Modern black theme styling
+const styles = {
+  container: {
+    fontFamily: "Poppins, sans-serif",
+    background: "linear-gradient(135deg, #000000, #434343)",
+    minHeight: "100vh",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  card: {
+    background: "#1c1c1c",
+    borderRadius: "16px",
+    boxShadow: "0 10px 25px rgba(255,255,255,0.1)",
+    padding: "40px 60px",
+    width: "360px",
+    textAlign: "center",
+    color: "#fff",
+  },
+  header: {
+    marginBottom: "25px",
+  },
+  title: {
+    color: "#f1f1f1",
+    letterSpacing: "0.5px",
+  },
+  form: {
+    display: "flex",
+    gap: "10px",
+    justifyContent: "center",
+    marginBottom: "20px",
+  },
+  input: {
+    padding: "10px",
+    borderRadius: "8px",
+    border: "1px solid #888",
+    background: "#2a2a2a",
+    color: "#fff",
+    outline: "none",
+    width: "160px",
+    transition: "0.2s",
+  },
+  button: {
+    background: "#fff",
+    color: "#000",
+    border: "none",
+    borderRadius: "8px",
+    padding: "10px 16px",
+    cursor: "pointer",
+    fontWeight: "600",
+    transition: "0.3s",
+  },
+  footer: {
+    marginTop: "15px",
+    color: "#ccc",
+    fontStyle: "italic",
+    fontSize: "14px",
+  },
+};
